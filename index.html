@@ -1,165 +1,76 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>泉田喻氏宗譜 數位化下載</title>
-  <link rel="icon" href="./icons/icon-192.png">
-  <link rel="manifest" href="manifest.json">
-  <style>
-    body {
-      font-family: "DFKai-SB", "Noto Sans TC", sans-serif;
-      background-color: #f8f9fa;
-      color: #222;
-      text-align: center;
-      margin: 0;
-      padding: 0;
-    }
-    header {
-      background-color: #2c3e50;
-      color: white;
-      padding: 1.2rem;
-    }
-    h1 { margin: 0.3em 0; }
-    main {
-      max-width: 700px;
-      margin: 2rem auto;
-      background: white;
-      padding: 2rem;
-      border-radius: 18px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.1);
-    }
-    a.download-btn {
-      display: block;
-      margin: 1em auto;
-      padding: 1em;
-      width: 90%;
-      max-width: 360px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-size: 1.05rem;
-      font-weight: bold;
-      color: #fff;
-      background: linear-gradient(90deg, #007bff, #00bfff);
-      box-shadow: 0 2px 5px rgba(0,0,0,0.15);
-      transition: all 0.2s;
-    }
-    a.download-btn:hover { transform: scale(1.04); }
-    #progress {
-      width: 80%;
-      max-width: 420px;
-      height: 10px;
-      background: #ddd;
-      margin: 1.4em auto;
-      border-radius: 5px;
-      display: none;
-      overflow: hidden;
-    }
-    #progress-bar {
-      width: 0%;
-      height: 100%;
-      background: #28a745;
-      transition: width 0.1s linear;
-    }
-    footer {
-      margin-top: 2rem;
-      color: #666;
-      font-size: 0.9rem;
-    }
-    /* 通知 */
-    #toast {
-      position: fixed;
-      bottom: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0,0,0,.85);
-      color: #fff;
-      padding: 12px 20px;
-      border-radius: 8px;
-      font-size: .95rem;
-      opacity: 0; pointer-events: none;
-      transition: opacity .35s;
-    }
-    #toast.show { opacity: 1; }
-  </style>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="星火數位工作室 OneSpark：AI 流程 IP 設計、SoC 教育訓練、族譜數位化。">
+<title>星火數位工作室｜OneSpark Digital Studio v1.4</title>
+<meta name="theme-color" content="#0b1728">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style-v1.4.css">
+<script src="./app-v1.4.js" defer></script>
 </head>
-<body>
-  <header>
-    <h1>泉田喻氏宗譜 數位化檔案</h1>
-    <p>2026 整合版</p>
-  </header>
-
-  <main>
-    <h2>📘 族譜電子版下載</h2>
-    <p style="margin:10px 0 6px; font-weight:bold;">📥 直接下載宗譜電子版</p>
-
-    <a class="download-btn" href="https://johnyuh.github.io/onespark-app/files/泉田喻氏宗譜_2026整合本_橫式版.pdf" download="泉田喻氏宗譜_2026整合本_橫式版.pdf" rel="noopener">下載 橫式版 (PDF)</a>
-    <a class="download-btn" href="https://johnyuh.github.io/onespark-app/files/泉田喻氏宗譜_2026整合本_直式版.pdf" download="泉田喻氏宗譜_2026整合本_直式版.pdf" rel="noopener">下載 直式版 (PDF)</a>
-    <a class="download-btn" href="https://johnyuh.github.io/onespark-app/files/泉田喻氏宗譜_2026整合本_派代表樹狀圖.pdf" download="泉田喻氏宗譜_2026整合本_派代表樹狀圖.pdf" rel="noopener">下載 樹狀圖 (PDF)</a>
-   
-    <div id="progress"><div id="progress-bar"></div></div>
-  </main>
-
-
-  <footer>
-    <p>製作：星火數位工作室 (OneSpark Digital Studio)</p>
-    <p>製作：更新日期：2026/03/08</p>
-  </footer>
-
-  <div id="toast"></div>
-
-  <script>
-  // PWA：若有 service-worker.js 會自動註冊
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
-  }
-
-  // 提示訊息（保留可用於其他通知）
-  function showToast(msg){
-    const t=document.getElementById('toast');
-    t.textContent=msg;
-    t.classList.add('show');
-    setTimeout(()=>t.classList.remove('show'),2500);
-  }
-
-  // ✅ 修正：移除原本攔截下載的事件（讓 <a download> 原生下載生效）
-  document.querySelectorAll('a.download-btn').forEach(btn => {
-    const clone = btn.cloneNode(true); // 透過克隆移除所有事件監聽
-    btn.replaceWith(clone);
-  });
-
-  // 🧭 Safari 專用下載修正：部分 Safari 會忽略 <a download> 或改為預覽 PDF
-  (function(){
-    var ua = navigator.userAgent;
-    var isSafari = /^((?!chrome|android).)*safari/i.test(ua);
-    if (!isSafari) return; // 只有 Safari 啟用修正
-
-    document.querySelectorAll('a.download-btn').forEach(function(a){
-      a.addEventListener('click', async function(e){
-        try {
-          e.preventDefault();
-          const res = await fetch(a.href, { credentials: 'omit' });
-          if (!res.ok) throw new Error('HTTP ' + res.status);
-          const blob = await res.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          const fileName = decodeURIComponent(a.getAttribute('download') || a.href.split('/').pop());
-          const tmp = document.createElement('a');
-          tmp.href = blobUrl;
-          tmp.download = fileName;
-          document.body.appendChild(tmp);
-          tmp.click();
-          tmp.remove();
-          setTimeout(function(){ URL.revokeObjectURL(blobUrl); }, 60000);
-        } catch (err) {
-          alert('下載失敗：' + err.message);
-        }
-      });
-    });
-  })();
-
-
-  </script>
-
+<body id="top">
+<a class="skip" href="#main">跳到主要內容</a>
+<header class="header"><div class="wrap bar">
+  <a class="brand" href="#top" aria-label="星火數位工作室首頁"><img src="onespark-logo.jpg" alt="OneSpark" width="54" height="54"><span>星火數位工作室</span></a>
+  <nav aria-label="主導覽"><details id="menu" class="menu">
+    <summary>服務項目 <span class="chevron" aria-hidden="true"></span></summary>
+    <div class="dropdown"><a href="#services">服務總覽</a><a href="#ai-ip">AI 流程 IP 設計</a><a href="#soc-training">SoC 教育訓練</a><a href="#genealogy">族譜數位化</a></div>
+  </details><a class="nav-contact" href="#contact">聯絡方式</a></nav>
+</div></header>
+<main id="main">
+<section class="hero" aria-labelledby="hero-title"><div class="wrap hero-layout">
+  <div class="intro">
+    <p class="eyebrow">ONESPARK DIGITAL STUDIO</p>
+    <h1 id="hero-title">AI 工程與<br>數位化服務</h1>
+    <p class="hero-copy">從 AI 工作流程與矽智財（IP）設計，到 SoC 技術訓練與族譜數位化。</p>
+    <div class="actions"><a class="button primary" href="#services">瀏覽服務</a><a class="button outline" href="#contact">聯絡方式</a></div>
+  </div>
+  <svg class="hero-art" viewBox="0 0 560 360" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" fill="none">
+    <defs>
+      <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" stroke="#86adc5" stroke-opacity=".15"/></pattern>
+      <linearGradient id="chip" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#304764"/><stop offset="1" stop-color="#0e1c30"/></linearGradient>
+      <radialGradient id="glow"><stop stop-color="#ffab68" stop-opacity=".38"/><stop offset="1" stop-color="#ffab68" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect x="14" y="16" width="532" height="326" rx="28" fill="#101f33" stroke="#30465e"/>
+    <rect x="15" y="17" width="530" height="324" rx="27" fill="url(#grid)"/>
+    <circle cx="280" cy="180" r="155" fill="url(#glow)"/>
+    <g stroke="#63819e" stroke-width="1.5">
+      <path d="M81 76h68l32 32h45M62 142h73l31 27h60M92 281h69l45-44h20M469 80h-63l-38 29h-34M493 154h-79l-28 21h-52M472 270h-67l-43-33h-28"/>
+      <path d="M266 46v36m28-36v36m-28 196v36m28-36v36"/>
+    </g>
+    <g fill="#a3c2d9"><circle cx="81" cy="76" r="3"/><circle cx="62" cy="142" r="3"/><circle cx="92" cy="281" r="3"/><circle cx="469" cy="80" r="3"/><circle cx="493" cy="154" r="3"/><circle cx="472" cy="270" r="3"/></g>
+    <rect x="193" y="91" width="174" height="178" rx="24" fill="#0d1829" stroke="#7893ab"/>
+    <rect x="207" y="105" width="146" height="150" rx="18" fill="url(#chip)" stroke="#56728b"/>
+    <rect x="221" y="119" width="118" height="122" rx="12" stroke="#7893ab" stroke-dasharray="2 5"/>
+    <path d="M279 134c1 22 14 36 37 45-23 9-36 22-37 46-4-24-15-37-38-46 23-9 34-23 38-45Z" fill="#ffc39c"/>
+    <path d="M309 137v23m-11-11h22M250 201v20m-10-10h20" stroke="#ff985e" stroke-width="2"/>
+  </svg>
+</div></section>
+<section id="services" class="wrap services" aria-labelledby="services-title">
+  <p class="eyebrow">OUR SERVICES</p><h2 id="services-title" tabindex="-1">服務項目</h2>
+  <div class="service-list">
+    <details id="ai-ip" class="service" name="services">
+      <summary><span class="badge" aria-hidden="true">AI</span><span><strong>AI 流程 IP 設計</strong><small>AI 工作流程、邊緣推論與硬體 IP 原型</small></span><span class="expand" aria-hidden="true"></span></summary>
+      <div class="service-body"><ul><li><strong>AI 流程設計：</strong>串接資料、模型與工具，規劃自動化流程和人工覆核點。</li><li><strong>端側推論評估：</strong>依延遲、記憶體與部署條件評估模型及架構。</li><li><strong>硬體 IP 設計與驗證：</strong>定義介面與驗收條件，規劃 RTL 原型與測試環境。</li></ul></div>
+    </details>
+    <details id="soc-training" class="service" name="services">
+      <summary><span class="badge" aria-hidden="true">SoC</span><span><strong>SoC 教育訓練</strong><small>從 AXI 互連基礎到 Mesh NoC 與一致性架構</small></span><span class="expand" aria-hidden="true"></span></summary>
+      <div class="service-body"><ul><li><strong>基礎：</strong>SoC 架構、AXI 通道、位址映射與波形判讀。</li><li><strong>進階：</strong>Mesh NoC 路由、流量控制、QoS 與模擬分析。</li><li><strong>專題：</strong>CHI 與快取一致性概念、情境演練與設計取捨。</li></ul></div>
+    </details>
+    <details id="genealogy" class="service" name="services">
+      <summary><span class="badge" aria-hidden="true">DOC</span><span><strong>族譜數位化</strong><small>把紙本族譜整理成可查閱、可更新的數位版本</small></span><span class="expand" aria-hidden="true"></span></summary>
+      <div class="service-body"><ul><li><strong>資料整理：</strong>掃描、文字辨識、人工校對與格式統一。</li><li><strong>編排與索引：</strong>建立世代關係、支系索引、可跳轉目錄與樹狀圖。</li><li><strong>交付：</strong>依需求規劃 Word、PDF 或家族內部閱覽版；公開展示不含真實姓名或家族資料。</li></ul></div>
+    </details>
+  </div>
+</section>
+<section id="contact" class="contact" aria-labelledby="contact-title"><div class="wrap contact-inner">
+  <div><p class="eyebrow">CONTACT</p><h2 id="contact-title">聯絡方式</h2><p>專案合作、課程需求或族譜數位化諮詢。</p></div>
+  <div class="contact-card"><strong>工作室信箱</strong><p>正式聯絡資訊確認後更新。本頁不設留言或資料上傳功能。</p></div>
+</div></section>
+</main>
+<footer><div class="wrap foot"><span>星火數位工作室 <span class="roman">OneSpark Digital Studio · v1.4</span></span><a href="#top">回到頁首</a></div></footer>
 </body>
 </html>
-

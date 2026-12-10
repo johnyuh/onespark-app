@@ -1,91 +1,41 @@
-// service-worker.js — OneSpark 星火 安全版快取 (排除擴充資源)
-const CACHE_NAME = "OneSparkCache-v3";
-const FILES_TO_CACHE = [
-  "./",
-  "./index.html",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png"
-];
-
-self.addEventListener("install", event => {
-  console.log("🪄 [ServiceWorker] Installing...");
-  event.waitUntil(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      for (const url of FILES_TO_CACHE) {
-        try {
-          await cache.add(url);
-          console.log("✅ 已快取:", url);
-        } catch (e) {
-          console.warn("⚠️ 跳過無法快取的資源:", url, e);
-        }
-      }
-      self.skipWaiting();
-    })()
-  );
+'use strict';
+const CACHE = 'OneSparkOfficial-v1.4';
+const HOME = new URL('./index.html', self.location).href;
+const ASSETS = ['style-v1.4.css', 'app-v1.4.js', 'onespark-logo.jpg', 'icons/icon-192.png', 'icons/icon-512.png'].map(file => new URL(file, self.location).href);
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const home = await fetch(HOME, {cache:'reload'});
+    if (!home.ok || !(await home.clone().text()).includes('OneSpark Digital Studio · v1.4')) throw new Error('OneSpark v1.4 is not ready');
+    await cache.addAll(ASSETS.map(url => new Request(url, {cache:'reload'})));
+    await cache.put(HOME, home);
+    await self.skipWaiting();
+  })());
 });
-
-self.addEventListener("activate", event => {
-  console.log("⚙️ [ServiceWorker] Activating...");
-  event.waitUntil(
-    (async () => {
-      const keys = await caches.keys();
-      await Promise.all(
-        keys.map(key => {
-          if (/^OneSparkCache-v\d+$/.test(key) && key !== CACHE_NAME) {
-            console.log("🧹 移除舊快取:", key);
-            return caches.delete(key);
-          }
-        })
-      );
-      self.clients.claim();
-    })()
-  );
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => key !== CACHE && /^(OneSparkCache-v\d+|OneSparkOfficial-v[\d.]+)$/.test(key)).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
-
-self.addEventListener("fetch", event => {
-  // 🧠 排除 chrome-extension 請求
-  const url = event.request.url;
-  if (url.startsWith("chrome-extension://")) {
-    // 完全略過這類請求，不干擾外掛
-    return;
-  }
-
-  // 只處理 GET 請求
-  if (event.request.method !== "GET") return;
-
-  event.respondWith(
-    (async () => {
-      const cache = await caches.open(CACHE_NAME);
-      const cached = await cache.match(event.request);
-      if (cached) {
-        // 嘗試背景更新
-        event.waitUntil(
-          fetch(event.request)
-            .then(response => {
-              if (response && response.status === 200) {
-                cache.put(event.request, response.clone()).catch(() => {
-                  // 忽略擴充資源錯誤
-                });
-              }
-            })
-            .catch(() => {})
-        );
-        return cached;
-      }
-
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (req.mode === 'navigate' && (url.href.split(/[?#]/)[0] === HOME || url.href.split(/[?#]/)[0] === self.registration.scope)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
       try {
-        const response = await fetch(event.request);
-        if (response && response.status === 200) {
-          cache.put(event.request, response.clone()).catch(() => {});
-        }
-        return response;
-      } catch (err) {
-        console.warn("🚫 無法從網路取得：", event.request.url);
-        return cached || Response.error();
+        return await fetch(req, {cache:'no-cache'});
+      } catch {
+        return await cache.match(HOME) || Response.error();
       }
-    })()
-  );
+    })());
+  } else if (ASSETS.includes(url.href)) {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE);
+      return await cache.match(req) || fetch(req);
+    })());
+  }
 });
-
-console.log("✨ OneSpark 安全版 Service Worker v3 已啟動（忽略擴充功能請求）。");
