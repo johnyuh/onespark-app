@@ -1,9 +1,8 @@
 // service-worker.js — OneSpark 星火 安全版快取 (排除擴充資源)
-const CACHE_NAME = "OneSparkCache-v2";
+const CACHE_NAME = "OneSparkCache-v3";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
-  "./email.js",
   "./icons/icon-192.png",
   "./icons/icon-512.png"
 ];
@@ -33,7 +32,7 @@ self.addEventListener("activate", event => {
       const keys = await caches.keys();
       await Promise.all(
         keys.map(key => {
-          if (key !== CACHE_NAME) {
+          if (/^OneSparkCache-v\d+$/.test(key) && key !== CACHE_NAME) {
             console.log("🧹 移除舊快取:", key);
             return caches.delete(key);
           }
@@ -89,4 +88,4 @@ self.addEventListener("fetch", event => {
   );
 });
 
-console.log("✨ OneSpark 安全版 Service Worker v2 已啟動（忽略擴充功能請求）。");
+console.log("✨ OneSpark 安全版 Service Worker v3 已啟動（忽略擴充功能請求）。");
