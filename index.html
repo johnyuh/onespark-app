@@ -66,62 +66,6 @@
       color: #666;
       font-size: 0.9rem;
     }
-    /* 浮動按鈕 */
-    #mail-btn {
-      position: fixed;
-      bottom: 20px;
-      width: 56px; height: 56px;
-      border-radius: 50%;
-      border: none;
-      font-size: 24px;
-      color: #fff;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
-      transition: transform .2s;
-      z-index: 999;
-    }
-    #mail-btn { right: 20px; background: linear-gradient(90deg,#007bff,#00bfff); }
-    #mail-btn:hover { transform: scale(1.08); }
-    /* 郵件表單 */
-    #mail-form {
-      position: fixed;
-      bottom: 86px;
-      right: 20px;
-      width: 320px;
-      background: #fff;
-      box-shadow: 0 6px 18px rgba(0,0,0,.25);
-      border-radius: 12px;
-      padding: 12px;
-      display: none;
-      flex-direction: column;
-      z-index: 1000;
-      animation: fadeIn .25s;
-    }
-    #mail-form h3 { margin: 0 0 8px; font-size: 16px; }
-    #mail-form input, #mail-form textarea {
-      width: 100%;
-      margin: 6px 0;
-      padding: 10px;
-      border: 1px solid #ccc;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 14px;
-    }
-    #mail-form .actions {
-      display: flex; gap: 8px; margin-top: 8px;
-    }
-    #mail-form button {
-      flex: 1;
-      background: #007bff;
-      color: #fff;
-      border: none;
-      padding: 10px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-    #mail-cancel { background: #6c757d; }
-    @keyframes fadeIn { from {opacity:0; transform:translateY(8px);} to {opacity:1; transform:translateY(0);} }
     /* 通知 */
     #toast {
       position: fixed;
@@ -156,23 +100,11 @@
     <div id="progress"><div id="progress-bar"></div></div>
   </main>
 
-  <button id="mail-btn" title="留言信箱">📧</button>
 
   <footer>
     <p>製作：星火數位工作室 (OneSpark Digital Studio)</p>
     <p>製作：更新日期：2026/03/08</p>
   </footer>
-
-  <div id="mail-form">
-    <h3>📬 留言給 OneSpark 星火</h3>
-    <input id="sender-name" placeholder="您的姓名">
-    <input id="sender-email" placeholder="您的 Email（選填）">
-    <textarea id="sender-message" rows="4" placeholder="留言內容"></textarea>
-    <div class="actions">
-      <button id="mail-cancel" type="button">取消</button>
-      <button id="send-mail" type="button">送出留言</button>
-    </div>
-  </div>
 
   <div id="toast"></div>
 
@@ -226,17 +158,8 @@
   })();
 
 
-  // 留言窗開關
-  const mailBtn = document.getElementById('mail-btn');
-  const mailForm = document.getElementById('mail-form');
-  const cancelBtn = document.getElementById('mail-cancel');
-  mailBtn.addEventListener('click', () => {
-    mailForm.style.display = (mailForm.style.display === 'flex') ? 'none' : 'flex';
-  });
-  cancelBtn.addEventListener('click', () => { mailForm.style.display = 'none'; });
   </script>
 
-  <script src="email.js"></script>
 </body>
 </html>
 
