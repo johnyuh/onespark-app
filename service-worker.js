@@ -1,7 +1,7 @@
 'use strict';
-const CACHE = 'OneSparkOfficial-v1.4.2';
+const CACHE = 'OneSparkOfficial-v1.4.3';
 const HOME = new URL('./index.html', self.location).href;
-const ASSETS = ['style-v1.4.css', 'app-v1.4.js', 'onespark-logo-white.svg', 'icons/icon-192.png', 'icons/icon-512.png'].map(file => new URL(file, self.location).href);
+const ASSETS = ['style-v1.4.css', 'app-v1.4.js', 'onespark-logo-white.svg', 'onespark-home-180.png', 'onespark-home-192.png', 'onespark-home-512.png'].map(file => new URL(file, self.location).href);
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
